@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS imports (
   ai_calls INTEGER NOT NULL DEFAULT 0,
   retry_count INTEGER NOT NULL DEFAULT 0,
   duration_ms INTEGER,
+  confirmed BOOLEAN NOT NULL DEFAULT false,
   started_at TIMESTAMPTZ,
   completed_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -25,6 +26,7 @@ CREATE TABLE IF NOT EXISTS records (
   skip_reason TEXT,
   batch_number INTEGER,
   ai_latency_ms INTEGER,
+  confirmed BOOLEAN NOT NULL DEFAULT false,
   created_at TIMESTAMPTZ,
   name VARCHAR(255),
   email VARCHAR(255),
@@ -46,6 +48,7 @@ CREATE TABLE IF NOT EXISTS records (
 
 CREATE INDEX IF NOT EXISTS idx_records_import_id ON records(import_id);
 CREATE INDEX IF NOT EXISTS idx_records_status ON records(record_status);
+CREATE INDEX IF NOT EXISTS idx_imports_confirmed ON imports(confirmed);
 `;
 
 export async function runMigrations() {

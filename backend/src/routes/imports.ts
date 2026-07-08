@@ -6,6 +6,7 @@ import { sseManager } from "../services/sse.js";
 import {
   getImport,
   listImports,
+  confirmImport,
 } from "../models/imports.js";
 import { getRecords } from "../models/records.js";
 
@@ -29,8 +30,9 @@ router.post("/", async (req: Request, res: Response) => {
   }
 });
 
-router.get("/", async (_req: Request, res: Response) => {
-  const imports = await listImports();
+router.get("/", async (req: Request, res: Response) => {
+  const confirmedOnly = req.query.confirmed === "true";
+  const imports = await listImports(confirmedOnly);
   res.json({ imports });
 });
 
@@ -39,6 +41,17 @@ router.get("/:id", async (req: Request, res: Response) => {
   const imp = await getImport(id);
   if (!imp) throw new AppError(404, "Import not found");
   res.json(imp);
+});
+
+router.post("/:id/confirm", async (req: Request, res: Response) => {
+  const id = req.params.id as string;
+  const imp = await getImport(id);
+  if (!imp) throw new AppError(404, "Import not found");
+  if (imp.confirmed) throw new AppError(400, "Import already confirmed");
+
+  await confirmImport(id);
+
+  res.json({ success: true, processed: imp.processedRows, skipped: imp.skippedRows });
 });
 
 router.get("/:id/events", (req: Request, res: Response) => {

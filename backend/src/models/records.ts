@@ -17,9 +17,9 @@ export async function insertRecords(
   const placeholders: string[] = [];
 
   records.forEach((r, i) => {
-    const base = i * 19;
+    const base = i * 20;
     placeholders.push(
-      `($${base + 1}, $${base + 2}, $${base + 3}, $${base + 4}, $${base + 5}, $${base + 6}, $${base + 7}, $${base + 8}, $${base + 9}, $${base + 10}, $${base + 11}, $${base + 12}, $${base + 13}, $${base + 14}, $${base + 15}, $${base + 16}, $${base + 17}, $${base + 18}, $${base + 19})`
+      `($${base + 1}, $${base + 2}, $${base + 3}, $${base + 4}, $${base + 5}, $${base + 6}, $${base + 7}, $${base + 8}, $${base + 9}, $${base + 10}, $${base + 11}, $${base + 12}, $${base + 13}, $${base + 14}, $${base + 15}, $${base + 16}, $${base + 17}, $${base + 18}, $${base + 19}, $${base + 20})`
     );
     values.push(
       importId,
@@ -27,6 +27,7 @@ export async function insertRecords(
       r.skipReason || null,
       r.batchNumber || null,
       r.aiLatencyMs || null,
+      false,
       r.created_at || null,
       r.name || null,
       r.email || null,
@@ -45,7 +46,7 @@ export async function insertRecords(
   });
 
   await pool.query(
-    `INSERT INTO records (import_id, record_status, skip_reason, batch_number, ai_latency_ms,
+    `INSERT INTO records (import_id, record_status, skip_reason, batch_number, ai_latency_ms, confirmed,
       created_at, name, email, country_code, mobile_without_country_code,
       company, city, state, country, lead_owner, crm_status, crm_note, data_source, raw_data)
      VALUES ${placeholders.join(", ")}`,

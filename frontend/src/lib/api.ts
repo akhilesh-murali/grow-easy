@@ -26,9 +26,21 @@ export async function getImport(id: string): Promise<ImportSummary> {
   return res.json();
 }
 
-export async function listImports(): Promise<{ imports: ImportSummary[] }> {
-  const res = await fetch(`${API_URL}/api/imports`);
+export async function listImports(confirmedOnly = false): Promise<{ imports: ImportSummary[] }> {
+  const params = confirmedOnly ? "?confirmed=true" : "";
+  const res = await fetch(`${API_URL}/api/imports${params}`);
   if (!res.ok) throw new Error("Failed to fetch imports");
+  return res.json();
+}
+
+export async function confirmImport(id: string): Promise<{ success: boolean; processed: number; skipped: number }> {
+  const res = await fetch(`${API_URL}/api/imports/${id}/confirm`, {
+    method: "POST",
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ error: "Failed to confirm import" }));
+    throw new Error(err.error || "Failed to confirm import");
+  }
   return res.json();
 }
 

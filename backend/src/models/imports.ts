@@ -15,7 +15,7 @@ export async function createImport(
 export async function getImport(id: string): Promise<ImportSummary | null> {
   const { rows } = await pool.query(
     `SELECT id, filename, status, total_rows, processed_rows, skipped_rows,
-            ai_calls, retry_count, duration_ms,
+            ai_calls, retry_count, confirmed, duration_ms,
             started_at::text, completed_at::text, created_at::text
      FROM imports WHERE id = $1`,
     [id]
@@ -32,6 +32,7 @@ export async function getImport(id: string): Promise<ImportSummary | null> {
     skippedRows: r.skipped_rows,
     aiCalls: r.ai_calls,
     retryCount: r.retry_count,
+    confirmed: r.confirmed,
     durationMs: r.duration_ms,
     startedAt: r.started_at,
     completedAt: r.completed_at,
@@ -39,13 +40,18 @@ export async function getImport(id: string): Promise<ImportSummary | null> {
   };
 }
 
-export async function listImports(): Promise<ImportSummary[]> {
-  const { rows } = await pool.query(
-    `SELECT id, filename, status, total_rows, processed_rows, skipped_rows,
-            ai_calls, retry_count, duration_ms,
-            started_at::text, completed_at::text, created_at::text
-     FROM imports ORDER BY created_at DESC`
-  );
+export async function listImports(confirmedOnly = false): Promise<ImportSummary[]> {
+  let query = `SELECT id, filename, status, total_rows, processed_rows, skipped_rows,
+                      ai_calls, retry_count, confirmed, duration_ms,
+                      started_at::text, completed_at::text, created_at::text
+               FROM imports`;
+  const values: unknown[] = [];
+  if (confirmedOnly) {
+    query += " WHERE confirmed = true";
+  }
+  query += " ORDER BY created_at DESC";
+
+  const { rows } = await pool.query(query, values);
 
   return rows.map((r) => ({
     id: r.id,
@@ -56,11 +62,17 @@ export async function listImports(): Promise<ImportSummary[]> {
     skippedRows: r.skipped_rows,
     aiCalls: r.ai_calls,
     retryCount: r.retry_count,
+    confirmed: r.confirmed,
     durationMs: r.duration_ms,
     startedAt: r.started_at,
     completedAt: r.completed_at,
     createdAt: r.created_at,
   }));
+}
+
+export async function confirmImport(id: string): Promise<void> {
+  await pool.query("UPDATE imports SET confirmed = true WHERE id = $1", [id]);
+  await pool.query("UPDATE records SET confirmed = true WHERE import_id = $1", [id]);
 }
 
 export async function updateImportStatus(

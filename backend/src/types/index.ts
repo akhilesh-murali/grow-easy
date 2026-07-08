@@ -59,6 +59,7 @@ export interface ImportSummary {
   skippedRows: number;
   aiCalls: number;
   retryCount: number;
+  confirmed: boolean;
   durationMs: number | null;
   startedAt: string | null;
   completedAt: string | null;
