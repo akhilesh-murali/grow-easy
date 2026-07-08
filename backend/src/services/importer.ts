@@ -79,11 +79,14 @@ async function processRows(importId: string, rows: ParsedRow[]) {
         const batchNumber = index + 1;
         const result = await processBatchWithRetry(importId, batch, batchNumber);
 
-        if (result.skipped) {
-          skippedCount += result.records.length;
-        } else {
-          processedCount += result.records.length;
-        }
+        const batchValidCount = result.records.filter(
+          (r) => r.recordStatus === "parsed"
+        ).length;
+        const batchSkippedCount = result.records.filter(
+          (r) => r.recordStatus === "skipped"
+        ).length;
+        processedCount += batchValidCount;
+        skippedCount += batchSkippedCount;
         totalAiCalls += result.aiCalls;
         totalRetries += result.retries;
 
@@ -221,12 +224,14 @@ async function processBatchWithRetry(
   };
 }
 
-function validateAiRecords(
+export function validateAiRecords(
   aiRecords: CrmRecord[],
   originalBatch: ParsedRow[],
   batchNumber: number,
   aiLatencyMs: number
 ) {
+  console.log("ai",aiRecords,"or",originalBatch,"bn",batchNumber,"al",aiLatencyMs);
+  
   const validRecords: BatchRecord[] = [];
   const skippedRecords: BatchRecord[] = [];
 
@@ -251,6 +256,7 @@ function validateAiRecords(
     }
 
     const validated = parseResult.data[0];
+    // console.dir(validated, { depth: null });
 
     if (validated._skip) {
       skippedRecords.push({

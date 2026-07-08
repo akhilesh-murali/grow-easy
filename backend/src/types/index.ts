@@ -14,6 +14,8 @@ export interface CrmRecord {
   data_source?: string;
   possession_time?: string;
   description?: string;
+  _skip?: boolean;
+  _skip_reason?: string;
 }
 
 export type CrmStatus =

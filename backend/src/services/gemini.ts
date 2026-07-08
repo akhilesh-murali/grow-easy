@@ -27,12 +27,15 @@ export async function extractWithGemini(
 
   const result = await model.generateContent(prompt);
   const text = result.response.text();
+  console.log("result:",text)
 
   const latencyMs = Date.now() - start;
 
   let records: CrmRecord[];
   try {
     records = JSON.parse(text);
+    console.log("records:", records);
+    
     if (!Array.isArray(records)) {
       throw new Error("Response is not an array");
     }
