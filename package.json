@@ -1,0 +1,5 @@
+{
+  "name": "grow-easy-csv-importer",
+  "private": true,
+  "workspaces": ["frontend", "backend"]
+}

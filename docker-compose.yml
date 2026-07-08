@@ -1,0 +1,16 @@
+version: "3.9"
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: grow-easy-db
+    environment:
+      POSTGRES_USER: grow_easy
+      POSTGRES_PASSWORD: grow_easy_pass
+      POSTGRES_DB: grow_easy
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
